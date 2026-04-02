@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+  <title>🛍️ Compras da Família</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{background:#F0F4F0;font-family:'Segoe UI',sans-serif}
+    ::-webkit-scrollbar{display:none}
+    input,select{font-family:inherit}
+    input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useMemo} = React;
+
+const CATS = [
+  {id:"mercado",label:"Mercado",emoji:"🏪",color:"#2E7D32",light:"#E8F5E9"},
+  {id:"feira",  label:"Feira",  emoji:"🥦",color:"#E65100",light:"#FFF3E0"},
+  {id:"acougue",label:"Açougue",emoji:"🥩",color:"#C62828",light:"#FFEBEE"},
+  {id:"bebe",   label:"Bebê",   emoji:"🍼",color:"#6A1B9A",light:"#F3E5F5"},
+  {id:"pet",    label:"Pet",    emoji:"🐾",color:"#00838F",light:"#E0F7FA"},
+];
+
+const COLORS=[
+  {color:"#2E7D32",light:"#E8F5E9"},{color:"#E65100",light:"#FFF3E0"},
+  {color:"#C62828",light:"#FFEBEE"},{color:"#6A1B9A",light:"#F3E5F5"},
+  {color:"#00838F",light:"#E0F7FA"},{color:"#AD1457",light:"#FCE4EC"},
+  {color:"#283593",light:"#E8EAF6"},{color:"#4E342E",light:"#EFEBE9"},
+];
+const EMOJIS=["🏪","🛒","🥗","🍖","🐶","🧴","🧹","🥛","🍞","🧃","💊","🏠","🎁","🌿","🧸"];
+
+let _id=1;
+// p(name, category, qty, estimatedPrice, imageUrl)
+const p=(name,cat,qty=1,price=0,img="")=>({id:_id++,name,category:cat,qty,price,realPrice:0,priceHistory:[],img});
+
+const PRODS=[
+  // MERCADO
+  p("Arroz 5kg","mercado",1,28.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Uncooked_white_rice.jpg/320px-Uncooked_white_rice.jpg"),
+  p("Arroz Integral 1kg","mercado",1,9.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/3/thirty-four/Brown_rice.jpg/320px-Brown_rice.jpg"),
+  p("Arroz 1kg","mercado",1,6.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Uncooked_white_rice.jpg/320px-Uncooked_white_rice.jpg"),
+  p("Acetona","mercado",1,5.90),
+  p("Açúcar Refinado 1kg União","mercado",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Sugar_2xmacro.jpg/320px-Sugar_2xmacro.jpg"),
+  p("Água de Coco Sococo 1L","mercado",4,6.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Coconut_water_carton.jpg/320px-Coconut_water_carton.jpg"),
+  p("Água Mineral","mercado",3,2.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Water_bottle.jpg/320px-Water_bottle.jpg"),
+  p("Álcool Líquido 70%","mercado",1,8.90),
+  p("Álcool Gel 70%","mercado",1,9.90),
+  p("Alho Frito 100g","mercado",1,7.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Allium_sativum._Restra_de_allos.jpg/320px-Allium_sativum._Restra_de_allos.jpg"),
+  p("Amaciante Baby Soft","mercado",1,12.90),
+  p("Amaciante Downy Brisa Suave 1,5L","mercado",1,19.90),
+  p("Amendoim","mercado",1,8.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Peanuts.jpg/320px-Peanuts.jpg"),
+  p("Anti Mofo Sanol","mercado",1,6.90),
+  p("Azeite Extra Virgem 500ml","mercado",1,29.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Olive_oil_from_Oneglia.jpg/320px-Olive_oil_from_Oneglia.jpg"),
+  p("Azeitona Verde sem Caroço","mercado",1,8.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/GreenOlives.jpg/320px-GreenOlives.jpg"),
+  p("Azeitona Verde com Caroço","mercado",1,7.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/GreenOlives.jpg/320px-GreenOlives.jpg"),
+  p("Azeitona Verde Fatiada","mercado",1,8.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/GreenOlives.jpg/320px-GreenOlives.jpg"),
+  p("Azeitona Preta com Caroço","mercado",1,7.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Black_Olives.jpg/320px-Black_Olives.jpg"),
+  p("Azeitona Preta sem Caroço","mercado",1,8.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Black_Olives.jpg/320px-Black_Olives.jpg"),
+  p("Azeitona Preta Fatiada","mercado",1,8.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Black_Olives.jpg/320px-Black_Olives.jpg"),
+  p("Absorvente SempreLivre","mercado",1,14.90),
+  p("Bicarbonato","mercado",1,3.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Baking_soda_%28Arm_%26_Hammer%29.jpg/320px-Baking_soda_%28Arm_%26_Hammer%29.jpg"),
+  p("Biscoito","mercado",1,6.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Biscoito_de_polvilho.jpg/320px-Biscoito_de_polvilho.jpg"),
+  p("Biscoito de Polvilho Doce 100g","mercado",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Biscoito_de_polvilho.jpg/320px-Biscoito_de_polvilho.jpg"),
+  p("Bolo","mercado",1,12.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/320px-A_small_cup_of_coffee.JPG"),
+  p("Bom Ar Aerossol Lavanda","mercado",1,14.90),
+  p("Brócolis Congelado","mercado",1,9.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Broccoli_and_cross_section_edit.jpg/320px-Broccoli_and_cross_section_edit.jpg"),
+  p("Bucha De Pia","mercado",2,2.90),
+  p("Café Extra Forte","mercado",1,18.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/320px-A_small_cup_of_coffee.JPG"),
+  p("Canela em Pau","mercado",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Cinnamon_sticks.jpg/320px-Cinnamon_sticks.jpg"),
+  p("Canela em Pó","mercado",1,4.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Cinnamon_sticks.jpg/320px-Cinnamon_sticks.jpg"),
+  p("Cereal Sucrilhos","mercado",1,14.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/3/thirty-eight/Corn_flakes_with_milk.jpg/320px-Corn_flakes_with_milk.jpg"),
+  p("Cereal Sucrilhos sem Açúcar","mercado",1,16.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/3/thirty-eight/Corn_flakes_with_milk.jpg/320px-Corn_flakes_with_milk.jpg"),
+  p("Chá Camomila","mercado",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Chamomile%40original_size.jpg/320px-Chamomile%40original_size.jpg"),
+  p("Chá de Boldo","mercado",1,5.90),
+  p("Chá de Erva Doce","mercado",1,5.90),
+  p("Chocolate em Pó","mercado",1,9.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Chocolate_shavings.jpg/320px-Chocolate_shavings.jpg"),
+  p("Cif Cremoso 450ml","mercado",1,8.90),
+  p("Cloro Para Privada Harpic","mercado",1,12.90),
+  p("Condicionador Restauração 175ml","mercado",1,11.90),
+  p("Copo Descartável","mercado",1,6.90),
+  p("Cotonete","mercado",2,4.90),
+  p("Creme Cheese","mercado",1,9.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Philadelphia_cream_cheese.jpg/320px-Philadelphia_cream_cheese.jpg"),
+  p("Creme De Pentear","mercado",1,14.90),
+  p("Creme De Leite","mercado",5,4.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/forty-six/Cream_closeup.jpg/320px-Cream_closeup.jpg"),
+  p("Creme Dental","mercado",1,6.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/2/twenty-six/Toothpaste_on_a_toothbrush.jpg/320px-Toothpaste_on_a_toothbrush.jpg"),
+  p("Danone Grego","mercado",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/1/eleven/Stracciatella_yogurt.jpg/320px-Stracciatella_yogurt.jpg"),
+  p("Desinfetante Casa","mercado",1,7.90),
+  p("Desinfetante Lysoclin 1L","mercado",1,8.90),
+  p("Desodorante Cintia","mercado",2,14.90),
+  p("Desodorante Clayton","mercado",2,16.90),
+  p("Desodorante Rollon 50ml Giovanna Baby","mercado",1,18.90),
+  p("Detergente","mercado",4,2.90),
+  p("Detergente em Tabletes Finish","mercado",1,34.90),
+  p("Doutor Musculoso","mercado",1,9.90),
+  p("Enxaguante Bucal 500ml","mercado",1,12.90),
+  p("Escova De Dente","mercado",1,5.90),
+  p("Escova De Louça","mercado",1,7.90),
+  p("Escova De Roupa","mercado",1,8.90),
+  p("Esfregão Do Banheiro","mercado",1,14.90),
+  p("Esponja de Aço 8 Unidades","mercado",1,3.90),
+  p("Esponja Banho","mercado",1,4.90),
+  p("Esponja Banho Vegetal","mercado",1,6.90),
+  p("Farinha De Aveia / Aveia Flocos Fina","mercado",1,7.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/OatmealWiki.jpg/320px-OatmealWiki.jpg"),
+  p("Farinha De Mandioca Torrada 500g","mercado",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Cassava_flour.jpg/320px-Cassava_flour.jpg"),
+  p("Farinha De Milho Amarelo","mercado",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Cornmeal.jpg/320px-Cornmeal.jpg"),
+  p("Farinha De Trigo","mercado",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/6/sixty-four/All_Purpose_Flour_%28Unsplash%29.jpg/320px-All_Purpose_Flour_%28Unsplash%29.jpg"),
+  p("Farofa","mercado",1,6.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Cassava_flour.jpg/320px-Cassava_flour.jpg"),
+  p("Feijão","mercado",1,8.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/8/eight/Feijão_preto.jpg/320px-Feijão_preto.jpg"),
+  p("Fermento Em Pó","mercado",1,4.90),
+  p("Fio Dental","mercado",1,4.90),
+  p("Flanelas 28x38cm","mercado",1,6.90),
+  p("Garfo Descartável","mercado",1,5.90),
+  p("Gelatina em Pó","mercado",1,3.90),
+  p("Gelatina em Pó sem Sabor","mercado",1,4.90),
+  p("Gel Adesivo Sanitário","mercado",1,8.90),
+  p("Granola Tradicional 1kg","mercado",1,19.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/forty-two/Granola_in_a_bowl.jpg/320px-Granola_in_a_bowl.jpg"),
+  p("Guardanapo","mercado",5,3.90),
+  p("Harpic Cloro Forte 200ml","mercado",1,9.90),
+  p("Ketchup Heinz Tradicional 1kg","mercado",1,22.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Heinz_ketchup_bottle.jpg/320px-Heinz_ketchup_bottle.jpg"),
+  p("Leite Zero Lactose 1L","mercado",1,7.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Milk_glass.jpg/320px-Milk_glass.jpg"),
+  p("Leite Integral 1L","mercado",4,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Milk_glass.jpg/320px-Milk_glass.jpg"),
+  p("Leite Condensado","mercado",5,4.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/2/twenty-seven/Condensed_milk_in_a_bowl.jpg/320px-Condensed_milk_in_a_bowl.jpg"),
+  p("Leite De Rosas","mercado",1,12.90),
+  p("Leite em Pó","mercado",1,24.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Milk_glass.jpg/320px-Milk_glass.jpg"),
+  p("Leite Pasteurizado A2 Xando","mercado",1,9.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Milk_glass.jpg/320px-Milk_glass.jpg"),
+  p("Lenço de Papel","mercado",1,3.90),
+  p("Lenços de Papel em Caixa","mercado",1,6.90),
+  p("Lenço de Álcool","mercado",1,7.90),
+  p("Lenço Umedecido","mercado",2,9.90),
+  p("Luva de Látex Tamanho M","mercado",1,8.90),
+  p("Luva Descartável Tamanho M","mercado",1,12.90),
+  p("Macarrão","mercado",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Pasta_noodles_-_spiral_shaped.jpg/320px-Pasta_noodles_-_spiral_shaped.jpg"),
+  p("Maionese Tradicional 400g","mercado",1,11.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Mayonnaise_%28Hellmann%27s%29.jpg/320px-Mayonnaise_%28Hellmann%27s%29.jpg"),
+  p("Margarina com Sal 500g","mercado",1,8.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Margarine.jpg/320px-Margarine.jpg"),
+  p("Massa Para Lasanha 500g","mercado",1,6.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Pasta_noodles_-_spiral_shaped.jpg/320px-Pasta_noodles_-_spiral_shaped.jpg"),
+  p("Milharina","mercado",1,5.90),
+  p("Milho","mercado",3,3.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Canned-corn.jpg/320px-Canned-corn.jpg"),
+  p("Milho Para Pipoca Premium","mercado",1,7.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/3/thirty-two/Popcorn.jpg/320px-Popcorn.jpg"),
+  p("Molho Branco","mercado",1,4.90),
+  p("Molho De Tomate","mercado",2,4.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/forty-five/Fresh_made_tomato_sauce.jpg/320px-Fresh_made_tomato_sauce.jpg"),
+  p("Molho Inglês","mercado",1,6.90),
+  p("Mon Bijou Roupa Íntima","mercado",1,14.90),
+  p("Mostarda Heinz Tradicional 255g","mercado",1,9.90),
+  p("Mostarda Escura Heinz 235g","mercado",1,9.90),
+  p("Nescau","mercado",1,16.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Chocolate_shavings.jpg/320px-Chocolate_shavings.jpg"),
+  p("Nesquik","mercado",1,18.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Chocolate_shavings.jpg/320px-Chocolate_shavings.jpg"),
+  p("Neston","mercado",1,22.90),
+  p("Nuggets","mercado",1,19.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Chicken_nuggets.jpg/320px-Chicken_nuggets.jpg"),
+  p("OB","mercado",1,12.90),
+  p("Óleo 900ml","mercado",1,9.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Cooking_oil.jpg/320px-Cooking_oil.jpg"),
+  p("Orégano","mercado",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Oregano-fresh.jpg/320px-Oregano-fresh.jpg"),
+  p("Ovo","mercado",1,14.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/8/eight/Eggs_box_closed.jpg/320px-Eggs_box_closed.jpg"),
+  p("Ovo De Codorna","mercado",1,9.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Quail_eggs.jpg/320px-Quail_eggs.jpg"),
+  p("Pano Multiuso Amarelo","mercado",1,4.90),
+  p("Pano Multiuso Azul","mercado",1,4.90),
+  p("Pão Pullman","mercado",1,9.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/3/thirty-three/White_sandwich_bread.jpg/320px-White_sandwich_bread.jpg"),
+  p("Pão Salgado","mercado",1,6.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/3/thirty-three/White_sandwich_bread.jpg/320px-White_sandwich_bread.jpg"),
+  p("Pão Francês","mercado",1,0.80,"https://upload.wikimedia.org/wikipedia/commons/thumb/8/eighty-three/Pão_francês.jpg/320px-Pão_francês.jpg"),
+  p("Papel Alumínio","mercado",1,7.90),
+  p("Papel Higiênico","mercado",1,14.90),
+  p("Papel Toalha","mercado",2,8.90),
+  p("Páprica Doce","mercado",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Paprika_powder.jpg/320px-Paprika_powder.jpg"),
+  p("Passa Fácil","mercado",1,8.90),
+  p("Pedra Sanitária","mercado",1,4.90),
+  p("Pilha Palito AAA","mercado",1,12.90),
+  p("Pipoca para Microondas","mercado",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/3/thirty-two/Popcorn.jpg/320px-Popcorn.jpg"),
+  p("Poupa De Suco","mercado",1,3.50),
+  p("Prato Descartável","mercado",1,7.90),
+  p("Prestobarba Cintia","mercado",1,9.90),
+  p("Protetor Diário Carefree","mercado",1,9.90),
+  p("PVC","mercado",1,4.90),
+  p("Queijo Mussarela","mercado",1,34.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Mozzarella_di_bufala.jpg/320px-Mozzarella_di_bufala.jpg"),
+  p("Queijo Parmesão Ralado 50g","mercado",1,9.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Grated_parmesan.jpg/320px-Grated_parmesan.jpg"),
+  p("Requeijão Cremoso Copo 200g","mercado",1,8.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Philadelphia_cream_cheese.jpg/320px-Philadelphia_cream_cheese.jpg"),
+  p("Refrigerante Pepsi","mercado",1,8.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Pepsi_can.jpg/320px-Pepsi_can.jpg"),
+  p("Refrigerante Tubaina","mercado",1,5.90),
+  p("Removedor Sem Cheiro","mercado",1,12.90),
+  p("Sabão em Pó Brilhante","mercado",1,9.90),
+  p("Sabão em Barra 5 unidades","mercado",1,8.90),
+  p("Sabão em Pó Assim 800g","mercado",1,12.90),
+  p("Sabão em Pó Omo 800g","mercado",1,19.90),
+  p("Sabão Líquido Bebê 450ml","mercado",1,14.90),
+  p("Sabão Líquido Omo 450ml","mercado",1,14.90),
+  p("Sabão Líquido OMO 900ml","mercado",1,24.90),
+  p("Sabão Líquido Ola Original 1L","mercado",1,12.90),
+  p("Sabonete","mercado",1,3.90),
+  p("Sabonete Íntimo 200ml","mercado",1,14.90),
+  p("Sabonete Líquido","mercado",1,9.90),
+  p("Saco de Lixo 15L","mercado",1,7.90),
+  p("Saco de Lixo 30/50L","mercado",1,9.90),
+  p("Saco para Lixo Pia e Banheiro","mercado",1,6.90),
+  p("Sal Refinado 1kg","mercado",1,3.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Salt_shaker_on_white_background.jpg/320px-Salt_shaker_on_white_background.jpg"),
+  p("Sal Rosa 500g","mercado",1,8.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Salt_shaker_on_white_background.jpg/320px-Salt_shaker_on_white_background.jpg"),
+  p("Shampoo Restauração 175ml","mercado",1,11.90),
+  p("Sorvete","mercado",1,19.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/2/twenty-two/Ice_cream_cone.jpg/320px-Ice_cream_cone.jpg"),
+  p("Steak De Frango","mercado",1,24.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/2/twenty-two/Chicken_Steak.jpg/320px-Chicken_Steak.jpg"),
+  p("Suco","mercado",1,6.90),
+  p("Suco 2","mercado",1,6.90),
+  p("Suco Em Pó","mercado",1,3.90),
+  p("Talco em Pó","mercado",1,7.90),
+  p("Talco Tenys Pé Jato Seco 92g","mercado",1,12.90),
+  p("Tapioca","mercado",1,9.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/8/eighty-three/Tapioca_pearls.jpg/320px-Tapioca_pearls.jpg"),
+  p("Tempero Edu Guedes","mercado",1,14.90),
+  p("Tempero Baiano","mercado",1,6.90),
+  p("Tempero Páprica Doce","mercado",1,6.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Paprika_powder.jpg/320px-Paprika_powder.jpg"),
+  p("Vanish","mercado",1,19.90),
+  p("Veja Limão","mercado",1,9.90),
+  p("Veja Verde","mercado",1,9.90),
+  p("Vela","mercado",1,6.90),
+  p("Vela De Filtro","mercado",1,14.90),
+  p("Veneno SBP","mercado",1,19.90),
+  p("Vinagre De Maçã","mercado",1,8.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Apple_cider_vinegar.jpg/320px-Apple_cider_vinegar.jpg"),
+  p("Vinagre Normal","mercado",1,4.90),
+  p("Vinagre de Limão","mercado",1,8.90),
+  p("Vinho","mercado",1,34.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/forty-six/Red_Wine_Glas.jpg/320px-Red_Wine_Glas.jpg"),
+  p("Yakult Probióticos","mercado",1,9.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Yakult_bottle.jpg/320px-Yakult_bottle.jpg"),
+  p("Zero Cal","mercado",1,4.90),
+  // FEIRA
+  p("Abacate","feira",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/8/eighty-four/Avocado_Hass_-_whole_%26_split.jpg/320px-Avocado_Hass_-_whole_%26_split.jpg"),
+  p("Abacaxi","feira",1,6.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c_f/Ananas_comosus_Linn.jpg/320px-Ananas_comosus_Linn.jpg"),
+  p("Abóbora Cabotiá","feira",1,8.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/9/ninety-three/Kabocha.jpg/320px-Kabocha.jpg"),
+  p("Abóbora Moranga","feira",1,12.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/FruitPumpkin.jpg/320px-FruitPumpkin.jpg"),
+  p("Abobrinha","feira",1,3.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Abobrinha_italiana.jpg/320px-Abobrinha_italiana.jpg"),
+  p("Alface Crespa","feira",1,3.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/7/seven/Lactuca_sativa_Butterhead.jpg/320px-Lactuca_sativa_Butterhead.jpg"),
+  p("Alface Crespa Roxa","feira",1,3.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/7/seven/Lactuca_sativa_Butterhead.jpg/320px-Lactuca_sativa_Butterhead.jpg"),
+  p("Alho","feira",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Allium_sativum._Restra_de_allos.jpg/320px-Allium_sativum._Restra_de_allos.jpg"),
+  p("Atemóia","feira",1,9.90),
+  p("Banana Prata","feira",1,7.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/8/eighty-eight/Banana_Nanica.jpg/320px-Banana_Nanica.jpg"),
+  p("Banana da Terra","feira",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/8/eighty-eight/Banana_Nanica.jpg/320px-Banana_Nanica.jpg"),
+  p("Batata","feira",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Patates.jpg/320px-Patates.jpg"),
+  p("Batata Doce","feira",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/5/fifty-five/Bowl_of_sweet_potatoes.jpg/320px-Bowl_of_sweet_potatoes.jpg"),
+  p("Batata Doce Branca","feira",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/5/fifty-five/Bowl_of_sweet_potatoes.jpg/320px-Bowl_of_sweet_potatoes.jpg"),
+  p("Beterraba","feira",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/1/eleven/BeetRoots.jpg/320px-BeetRoots.jpg"),
+  p("Caju","feira",1,8.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Caju.jpg/320px-Caju.jpg"),
+  p("Cebola","feira",5,2.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/2/twenty-eight/Onions.jpg/320px-Onions.jpg"),
+  p("Cenoura","feira",2,3.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Carrots_orange.jpg/320px-Carrots_orange.jpg"),
+  p("Chimichurri","feira",1,6.90),
+  p("Chuchu","feira",2,2.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Chayote_Fruit_Showing_Seed.jpg/320px-Chayote_Fruit_Showing_Seed.jpg"),
+  p("Coco Seco","feira",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f_b/Coconuts_-_split_and_whole.jpg/320px-Coconuts_-_split_and_whole.jpg"),
+  p("Coco Verde","feira",1,6.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f_b/Coconuts_-_split_and_whole.jpg/320px-Coconuts_-_split_and_whole.jpg"),
+  p("Couve Manteiga","feira",1,3.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/3/thirty-two/Collard_greens.jpg/320px-Collard_greens.jpg"),
+  p("Inhame","feira",1,6.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/6/sixty-seven/Dioscorea_alata.jpg/320px-Dioscorea_alata.jpg"),
+  p("Kiwi","feira",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Kiwi_-_single.jpg/320px-Kiwi_-_single.jpg"),
+  p("Laranja Lima","feira",1,0.80,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/forty-three/Oranges_and_orange_juice.jpg/320px-Oranges_and_orange_juice.jpg"),
+  p("Laranja Pera","feira",12,0.70,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/forty-three/Oranges_and_orange_juice.jpg/320px-Oranges_and_orange_juice.jpg"),
+  p("Limão","feira",1,0.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/9/ninety/Lemon.jpg/320px-Lemon.jpg"),
+  p("Maçã","feira",1,3.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/1/fifteen/Red_Apple.jpg/320px-Red_Apple.jpg"),
+  p("Mamão","feira",1,7.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/3/thirty-seven/Papaya_fruit_on_white_background.jpg/320px-Papaya_fruit_on_white_background.jpg"),
+  p("Manga Palmer","feira",1,6.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/9/ninety/Hapus_Mango.jpg/320px-Hapus_Mango.jpg"),
+  p("Mandioca","feira",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Manihot_esculenta_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-090.jpg/320px-Manihot_esculenta_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-090.jpg"),
+  p("Mandioquinha","feira",1,7.90),
+  p("Maridão","feira",1,4.90),
+  p("Melancia","feira",1,19.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/forty-seven/Watermelon_seedless.jpg/320px-Watermelon_seedless.jpg"),
+  p("Melão","feira",1,14.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/2/twenty/Cantaloup_melon.jpg/320px-Cantaloup_melon.jpg"),
+  p("Mexerica Ponkan","feira",1,1.50,"https://upload.wikimedia.org/wikipedia/commons/thumb/2/twenty-seven/Clementine_whole.jpg/320px-Clementine_whole.jpg"),
+  p("Morango","feira",1,12.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/2/twenty-nine/PerfectStrawberry.jpg/320px-PerfectStrawberry.jpg"),
+  p("Pastel","feira",1,8.90),
+  p("Pepino Japonês","feira",1,3.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/forty-eight/Cucumber_at_a_Farmers_Market.jpg/320px-Cucumber_at_a_Farmers_Market.jpg"),
+  p("Pera D'água","feira",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/1/eleven/Pears.jpg/320px-Pears.jpg"),
+  p("Pêssego","feira",3,3.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/9/ninety/Autumn_Red_peach.jpg/320px-Autumn_Red_peach.jpg"),
+  p("Pitaia","feira",1,14.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/4/forty-three/Pitaya_cross_section_ed2.jpg/320px-Pitaya_cross_section_ed2.jpg"),
+  p("Quiabo","feira",1,4.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/1/fifteen/Okra_-_Abelmoschus_esculentus.jpg/320px-Okra_-_Abelmoschus_esculentus.jpg"),
+  p("Tomate","feira",1,5.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/8/eighty-eight/Tomato_je.jpg/320px-Tomato_je.jpg"),
+  p("Uva Verde Sem Caroço","feira",1,14.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Table_grapes_on_white.jpg/320px-Table_grapes_on_white.jpg"),
+  p("Uva Sem Caroço","feira",1,12.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Table_grapes_on_white.jpg/320px-Table_grapes_on_white.jpg"),
+  // AÇOUGUE
+  p("Carne Moída Patinho","acougue",1,34.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b_f/Raw_ground_beef.jpg/320px-Raw_ground_beef.jpg"),
+  p("Filé de Peito de Frango 1kg","acougue",1,19.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/5/fifty-one/Chicken_breast.jpg/320px-Chicken_breast.jpg"),
+  p("Linguiça Toscana Fina 500g","acougue",1,14.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/1/fifteen/Italian_Sausage_from_Scratch.jpg/320px-Italian_Sausage_from_Scratch.jpg"),
+  p("Peito de Frango Desfiado Temperado","acougue",1,24.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/5/fifty-one/Chicken_breast.jpg/320px-Chicken_breast.jpg"),
+  p("Sobrecoxa com Chimichurri Seara 800g","acougue",1,22.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/9/ninety/Chicken_thigh_with_crispy_skin.jpg/320px-Chicken_thigh_with_crispy_skin.jpg"),
+  p("Cubos de Filé Mignon Suíno Swift 500g","acougue",1,29.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/6/sixty-seven/Raw_pork_chops.jpg/320px-Raw_pork_chops.jpg"),
+  p("Bife de Lombo Suíno 1kg","acougue",1,34.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/6/sixty-seven/Raw_pork_chops.jpg/320px-Raw_pork_chops.jpg"),
+  p("Maminha na Cerveja Swift","acougue",1,44.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b_f/Raw_ground_beef.jpg/320px-Raw_ground_beef.jpg"),
+  // BEBÊ
+  p("Cotonete Bebê","bebe",1,9.90),
+  p("Fralda Huggies Supreme Care M","bebe",1,59.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Disposable_baby_diaper.jpg/320px-Disposable_baby_diaper.jpg"),
+  p("Fórmula Aptamil Profutura 1","bebe",1,89.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Milk_glass.jpg/320px-Milk_glass.jpg"),
+  p("MamyPoko Fralda-Calça Premium P","bebe",1,54.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Disposable_baby_diaper.jpg/320px-Disposable_baby_diaper.jpg"),
+  p("Sabonete Líquido Glicerina 750ml","bebe",1,24.90),
+  p("Shampoo Glicerina Para Bebê 750ml","bebe",1,24.90),
+  // PET
+  p("Cookie 250g","pet",1,14.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d_f/Dog_food.jpg/320px-Dog_food.jpg"),
+  p("Colírio Vetnil Optivet Tears","pet",1,29.90),
+  p("Dermogen Oto Auricular 100ml","pet",1,34.90),
+  p("Espuma Higienizadora Limpa Carinha","pet",1,19.90),
+  p("Hidrapet Loção 500ml","pet",1,24.90),
+  p("NexGard Spectra 3,6 a 7,5kg","pet",1,89.90),
+  p("Pomada Dermotrat Creme 20g","pet",1,19.90),
+  p("Ração Premier Adultos Castrados","pet",1,89.90,"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d_f/Dog_food.jpg/320px-Dog_food.jpg"),
+  p("Shampoo Cloresten Antifúngico","pet",1,34.90),
+  p("Soft Care Eye Clean Up 100ml","pet",1,24.90),
+  p("Soft Care Oto Clean Up 100ml","pet",1,24.90),
+];
+
+const fmt=v=>"R$ "+Number(v||0).toFixed(2).replace(".",",");
+
+function App(){
+  const [page,setPage]=useState("store");
+  const [categories,setCategories]=useState(CATS);
+  const [products,setProducts]=useState(PRODS);
+  const [cart,setCart]=useState([]);
+  const [history,setHistory]=useState([]);
+  const [activeCat,setActiveCat]=useState("all");
+  const [search,setSearch]=useState("");
+  const [budget,setBudget]=useState("");
+  const [showBudgetForm,setShowBudgetForm]=useState(false);
+
+  // Add product
+  const [showAddProd,setShowAddProd]=useState(false);
+  const [newPName,setNewPName]=useState("");
+  const [newPCat,setNewPCat]=useState("mercado");
+  const [newPPrice,setNewPPrice]=useState("");
+
+  // Add category
+  const [showAddCat,setShowAddCat]=useState(false);
+  const [newCatLabel,setNewCatLabel]=useState("");
+  const [newCatEmoji,setNewCatEmoji]=useState("🏪");
+  const [newCatColor,setNewCatColor]=useState(COLORS[0]);
+
+  // Edit product modal
+  const [editId,setEditId]=useState(null);
+  const [editName,setEditName]=useState("");
+  const [editPrice,setEditPrice]=useState("");
+  const [editQty,setEditQty]=useState(1);
+  const [editCat,setEditCat]=useState("mercado");
+  const [editImg,setEditImg]=useState("");
+
+  // Real price modal (cart)
+  const [priceModalId,setPriceModalId]=useState(null);
+  const [realPriceInput,setRealPriceInput]=useState("");
+
+  const getCat=id=>categories.find(c=>c.id===id)||{label:"?",emoji:"❓",color:"#999",light:"#eee"};
+
+  const filtered=useMemo(()=>{
+    let list=activeCat==="all"?products:products.filter(p=>p.category===activeCat);
+    if(search.trim()) list=list.filter(p=>p.name.toLowerCase().includes(search.toLowerCase()));
+    return list;
+  },[products,activeCat,search]);
+
+  const cartTotals=useMemo(()=>{
+    const bought=cart.filter(c=>c.status==="bought");
+    const pending=cart.filter(c=>c.status==="pending");
+    const unavail=cart.filter(c=>c.status==="unavailable");
+    const totalBought=bought.reduce((s,i)=>s+(i.realPrice||i.price||0)*i.qty,0);
+    const totalAll=cart.reduce((s,i)=>s+(i.price||0)*i.qty,0);
+    return{bought,pending,unavail,totalBought,totalAll};
+  },[cart]);
+
+  const budgetNum=parseFloat((budget||"0").replace(",","."))||0;
+  const budgetPct=budgetNum>0?Math.min(100,(cartTotals.totalBought/budgetNum)*100):0;
+  const budgetColor=budgetPct>90?"#C62828":budgetPct>70?"#E65100":"#2E7D32";
+
+  function toggleCart(product){
+    const inCart=cart.find(c=>c.id===product.id);
+    if(inCart) setCart(cart.filter(c=>c.id!==product.id));
+    else setCart([...cart,{...product,status:"pending",realPrice:0}]);
+  }
+
+  function updateStoreQty(id,delta){
+    setProducts(products.map(p=>p.id===id?{...p,qty:Math.max(1,(p.qty||1)+delta)}:p));
+  }
+
+  function deleteProduct(id){
+    setProducts(products.filter(p=>p.id!==id));
+    setCart(cart.filter(c=>c.id!==id));
+  }
+
+  function openEdit(product){
+    setEditId(product.id);
+    setEditName(product.name);
+    setEditPrice(product.price>0?String(product.price).replace(".",","):"");
+    setEditQty(product.qty);
+    setEditCat(product.category);
+    setEditImg(product.img||"");
+  }
+
+  function saveEdit(){
+    const price=parseFloat((editPrice||"0").replace(",","."))||0;
+    setProducts(products.map(p=>p.id===editId?{...p,name:editName.trim()||p.name,price,qty:editQty,category:editCat,img:editImg.trim()}:p));
+    setCart(cart.map(c=>c.id===editId?{...c,name:editName.trim()||c.name,price,qty:editQty,category:editCat,img:editImg.trim()}:c));
+    setEditId(null);
+  }
+
+  function addProduct(){
+    if(!newPName.trim()) return;
+    setProducts([...products,{id:Date.now(),name:newPName.trim(),category:newPCat,qty:1,price:parseFloat((newPPrice||"0").replace(",","."))||0,realPrice:0,priceHistory:[],img:""}]);
+    setNewPName(""); setNewPPrice(""); setShowAddProd(false);
+  }
+
+  function addCategory(){
+    if(!newCatLabel.trim()) return;
+    const id=newCatLabel.trim().toLowerCase().replace(/\s+/g,"_")+"_"+Date.now();
+    setCategories([...categories,{id,label:newCatLabel.trim(),emoji:newCatEmoji,color:newCatColor.color,light:newCatColor.light}]);
+    setNewCatLabel(""); setNewCatEmoji("🏪"); setNewCatColor(COLORS[0]); setShowAddCat(false);
+  }
+
+  function deleteCategory(id){
+    setCategories(categories.filter(c=>c.id!==id));
+    setProducts(products.filter(p=>p.category!==id));
+    setCart(cart.filter(c=>c.category!==id));
+    if(activeCat===id) setActiveCat("all");
+  }
+
+  function updateCartQty(id,delta){
+    setCart(cart.map(c=>c.id===id?{...c,qty:Math.max(1,(c.qty||1)+delta)}:c));
+  }
+
+  // Open price modal when marking as bought
+  function openPriceModal(item){
+    setPriceModalId(item.id);
+    // suggest average or estimated price
+    const avg=item.priceHistory&&item.priceHistory.length>0
+      ? (item.priceHistory.reduce((s,v)=>s+v,0)/item.priceHistory.length).toFixed(2)
+      : (item.price||0).toFixed(2);
+    setRealPriceInput(avg.replace(".",","));
+  }
+
+  function confirmBought(){
+    const real=parseFloat((realPriceInput||"0").replace(",","."))||0;
+    setCart(cart.map(c=>c.id===priceModalId?{...c,status:"bought",realPrice:real}:c));
+    // update price history in products
+    setProducts(products.map(p=>{
+      if(p.id!==priceModalId) return p;
+      const hist=[...(p.priceHistory||[]),real].slice(-10);
+      return{...p,priceHistory:hist};
+    }));
+    setPriceModalId(null);
+  }
+
+  function setStatus(id,status){
+    if(status==="bought"){
+      const item=cart.find(c=>c.id===id);
+      if(item) openPriceModal(item);
+    } else {
+      setCart(cart.map(c=>c.id===id?{...c,status}:c));
+    }
+  }
+
+  function removeFromCart(id){setCart(cart.filter(c=>c.id!==id));}
+
+  function finalizeShopping(){
+    if(!cart.length) return;
+    const entry={
+      id:Date.now(),
+      date:new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}),
+      items:cart.map(c=>({...c})),
+      budget:budgetNum,
+      totalSpent:cartTotals.totalBought,
+    };
+    setHistory([entry,...history]);
+    // Mantém itens pendentes no carrinho para a próxima compra
+    setCart(cart.filter(c=>c.status==="pending"));
+    setBudget(""); setPage("history");
+  }
+
+  const cartCount=cart.length;
+
+  // ---- STYLES ----
+  const S={
+    root:{fontFamily:"'Segoe UI',sans-serif",minHeight:"100vh",background:"#F0F4F0",maxWidth:480,margin:"0 auto"},
+    header:{background:"linear-gradient(135deg,#1B5E20 0%,#43A047 100%)",color:"#fff",padding:"18px 16px 0",boxShadow:"0 4px 20px rgba(0,0,0,0.2)"},
+    headerTop:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12},
+    headerTitle:{fontSize:20,fontWeight:800},
+    headerSub:{fontSize:11,opacity:0.8,marginTop:2},
+    cartBadge:{background:"#FF5722",color:"#fff",borderRadius:"50%",width:34,height:34,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:15},
+    nav:{display:"flex",gap:2},
+    navBtn:{flex:1,padding:"9px 2px",border:"none",background:"transparent",color:"rgba(255,255,255,0.7)",fontSize:11,fontWeight:700,cursor:"pointer",borderRadius:"8px 8px 0 0"},
+    navActive:{background:"#F0F4F0",color:"#1B5E20"},
+    content:{padding:14,paddingBottom:100},
+    fab:{position:"fixed",bottom:22,right:16,zIndex:100,background:"linear-gradient(135deg,#1B5E20,#43A047)",color:"#fff",border:"none",borderRadius:50,padding:"12px 20px",fontWeight:800,fontSize:13,cursor:"pointer",boxShadow:"0 4px 18px rgba(27,94,32,0.5)"},
+    searchBar:{display:"flex",alignItems:"center",background:"#fff",borderRadius:12,padding:"8px 12px",marginBottom:10,boxShadow:"0 1px 6px rgba(0,0,0,0.07)",gap:8},
+    searchInput:{flex:1,border:"none",outline:"none",fontSize:14,color:"#333",background:"transparent"},
+    catRow:{display:"flex",gap:6,overflowX:"auto",marginBottom:12,paddingBottom:2},
+    catBtn:{padding:"5px 11px",border:"none",borderRadius:20,fontSize:11,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap"},
+    card:{background:"#fff",borderRadius:14,padding:14,boxShadow:"0 2px 10px rgba(0,0,0,0.07)",marginBottom:10},
+    formTitle:{fontWeight:800,fontSize:14,marginBottom:12,color:"#222"},
+    label:{fontSize:11,fontWeight:700,color:"#666",marginBottom:4,display:"block",marginTop:8},
+    input:{width:"100%",padding:"10px 12px",border:"2px solid #eee",borderRadius:10,fontSize:14,marginBottom:8},
+    select:{width:"100%",padding:"10px 12px",border:"2px solid #eee",borderRadius:10,fontSize:14,marginBottom:10},
+    row:{display:"flex",gap:8},
+    confirmBtn:{flex:1,padding:"11px",background:"#2E7D32",color:"#fff",border:"none",borderRadius:10,fontWeight:800,cursor:"pointer",fontSize:13},
+    cancelBtn:{flex:1,padding:"11px",background:"#eee",color:"#555",border:"none",borderRadius:10,fontWeight:700,cursor:"pointer",fontSize:13},
+    productCard:{background:"#fff",borderRadius:14,boxShadow:"0 2px 8px rgba(0,0,0,0.08)",marginBottom:10},
+    productImg:{width:72,height:72,objectFit:"cover",borderRadius:10,flexShrink:0},
+    productImgPlaceholder:{width:72,height:72,display:"flex",alignItems:"center",justifyContent:"center",fontSize:30,background:"#f5f5f5",borderRadius:10,flexShrink:0},
+    productBody:{padding:12},
+    productName:{fontWeight:800,fontSize:15,color:"#111",marginBottom:2},
+    productPrice:{fontSize:12,color:"#888",fontWeight:600},
+    qtyRow:{display:"flex",alignItems:"center",gap:8},
+    qtyBtn:{width:32,height:32,border:"2px solid #e0e0e0",borderRadius:"50%",background:"#fff",cursor:"pointer",fontSize:16,fontWeight:800,color:"#333",display:"flex",alignItems:"center",justifyContent:"center",padding:0},
+    qtyNum:{fontWeight:800,fontSize:16,minWidth:26,textAlign:"center",color:"#111"},
+    addCartBtn:{color:"#fff",border:"none",borderRadius:10,padding:"9px 16px",fontSize:13,fontWeight:800,cursor:"pointer"},
+    deleteBtn:{background:"#FFEBEE",border:"none",color:"#C62828",width:30,height:30,borderRadius:"50%",cursor:"pointer",fontSize:11,fontWeight:800,display:"flex",alignItems:"center",justifyContent:"center"},
+    editBtn:{background:"#E8F5E9",border:"none",color:"#2E7D32",width:30,height:30,borderRadius:"50%",cursor:"pointer",fontSize:14,display:"flex",alignItems:"center",justifyContent:"center"},
+    modal:{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.55)",zIndex:200,display:"flex",alignItems:"flex-end",justifyContent:"center"},
+    modalBox:{background:"#fff",borderRadius:"20px 20px 0 0",padding:20,width:"100%",maxWidth:480,paddingBottom:36,maxHeight:"90vh",overflowY:"auto"},
+    budgetCard:{background:"#fff",borderRadius:14,padding:14,marginBottom:12,boxShadow:"0 2px 10px rgba(0,0,0,0.07)"},
+    budgetBar:{height:10,borderRadius:10,background:"#eee",marginTop:8,overflow:"hidden"},
+    summaryRow:{display:"flex",gap:8,marginBottom:12},
+    summaryCard:{flex:1,textAlign:"center",padding:"10px 6px",borderRadius:12,border:"2px solid"},
+    totalCard:{background:"linear-gradient(135deg,#1B5E20,#43A047)",borderRadius:14,padding:14,marginBottom:12,color:"#fff"},
+    cartSection:{marginBottom:14},
+    cartSectionTitle:{fontWeight:800,fontSize:13,marginBottom:8,paddingBottom:4,borderBottom:"1px solid #eee"},
+    cartItem:{borderRadius:12,marginBottom:8,boxShadow:"0 1px 4px rgba(0,0,0,0.06)",overflow:"hidden"},
+    cartItemImg:{width:"100%",height:80,objectFit:"cover"},
+    cartItemBody:{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 12px"},
+    cartItemLeft:{flex:1},
+    cartActions:{display:"flex",gap:5,alignItems:"center"},
+    statusBtn:{width:34,height:34,border:"none",borderRadius:"50%",cursor:"pointer",fontWeight:800,fontSize:14},
+    removeBtn:{background:"transparent",border:"none",cursor:"pointer",fontSize:16,padding:4},
+    unavailNotice:{background:"#FFF8E1",border:"1px solid #FFD54F",borderRadius:10,padding:"10px 12px",fontSize:12,color:"#5D4037",marginBottom:10},
+    finalizeBtn:{width:"100%",padding:16,background:"linear-gradient(135deg,#1B5E20,#43A047)",color:"#fff",border:"none",borderRadius:14,fontWeight:800,fontSize:16,cursor:"pointer",marginTop:8,boxShadow:"0 4px 16px rgba(27,94,32,0.4)"},
+    historyCard:{background:"#fff",borderRadius:14,padding:14,marginBottom:12,boxShadow:"0 2px 10px rgba(0,0,0,0.07)"},
+    historyItem:{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"4px 0",fontSize:12,borderBottom:"1px solid #fafafa"},
+    emptyState:{textAlign:"center",padding:"50px 20px"},
+    emojiGrid:{display:"flex",flexWrap:"wrap",gap:6},
+    emojiBtn:{width:36,height:36,border:"none",borderRadius:8,cursor:"pointer",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center"},
+    colorGrid:{display:"flex",flexWrap:"wrap",gap:8,marginTop:4},
+    colorBtn:{width:26,height:26,border:"none",borderRadius:"50%",cursor:"pointer"},
+    catManageRow:{display:"flex",alignItems:"center",background:"#fff",borderRadius:10,padding:"10px 12px",marginBottom:8,boxShadow:"0 1px 4px rgba(0,0,0,0.05)"},
+    sectionLabel:{fontWeight:800,fontSize:11,color:"#999",marginBottom:8,textTransform:"uppercase",letterSpacing:0.5,marginTop:20},
+    goStoreBtn:{marginTop:16,padding:"12px 24px",background:"#2E7D32",color:"#fff",border:"none",borderRadius:12,fontWeight:700,cursor:"pointer",fontSize:14},
+  };
+
+  return(
+    <div style={S.root}>
+      {/* HEADER */}
+      <div style={S.header}>
+        <div style={S.headerTop}>
+          <div>
+            <div style={S.headerTitle}>🛍️ Compras da Família</div>
+            <div style={S.headerSub}>{products.length} produtos cadastrados</div>
+          </div>
+          {cartCount>0&&<div style={S.cartBadge}>{cartCount}</div>}
+        </div>
+        <div style={S.nav}>
+          {[
+            {id:"store",icon:"🏬",label:"Loja"},
+            {id:"cart",icon:"🛒",label:cartCount>0?`Carrinho (${cartCount})`:"Carrinho"},
+            {id:"history",icon:"📋",label:"Histórico"},
+          ].map(t=>(
+            <button key={t.id} onClick={()=>setPage(t.id)}
+              style={{...S.navBtn,...(page===t.id?S.navActive:{})}}>
+              {t.icon} {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={S.content}>
+
+        {/* ===== MODAL EDITAR PRODUTO ===== */}
+        {editId&&(
+          <div style={S.modal}>
+            <div style={S.modalBox}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+                <div style={{fontWeight:800,fontSize:16}}>✏️ Editar Produto</div>
+                <button onClick={()=>setEditId(null)} style={{background:"#eee",border:"none",borderRadius:"50%",width:32,height:32,cursor:"pointer",fontSize:16}}>✕</button>
+              </div>
+              <span style={S.label}>Nome:</span>
+              <input value={editName} onChange={e=>setEditName(e.target.value)} style={S.input} placeholder="Nome do produto..."/>
+              <span style={S.label}>Categoria:</span>
+              <select value={editCat} onChange={e=>setEditCat(e.target.value)} style={S.select}>
+                {categories.map(c=><option key={c.id} value={c.id}>{c.emoji} {c.label}</option>)}
+              </select>
+              <span style={S.label}>Preço estimado (R$):</span>
+              <input value={editPrice} onChange={e=>setEditPrice(e.target.value)} placeholder="Ex: 12,90" style={S.input} inputMode="decimal"/>
+              <span style={S.label}>Quantidade padrão:</span>
+              <div style={{...S.qtyRow,marginBottom:12}}>
+                <button onPointerDown={()=>setEditQty(Math.max(1,editQty-1))} style={{...S.qtyBtn,width:44,height:44}}>−</button>
+                <span style={{...S.qtyNum,fontSize:20,minWidth:36}}>{editQty}</span>
+                <button onPointerDown={()=>setEditQty(editQty+1)} style={{...S.qtyBtn,width:44,height:44}}>+</button>
+              </div>
+              <span style={S.label}>🖼️ Link da imagem (URL):</span>
+              <input value={editImg} onChange={e=>setEditImg(e.target.value)} placeholder="https://..." style={S.input}/>
+              {editImg&&<img src={editImg} alt="prévia" style={{width:"100%",height:120,objectFit:"cover",borderRadius:10,marginBottom:10}} onError={e=>e.target.style.display="none"}/>}
+              <div style={{fontSize:11,color:"#888",marginBottom:12}}>💡 Dica: pesquise o produto no Google Imagens, clique na imagem e copie o link.</div>
+              <div style={S.row}>
+                <button onClick={saveEdit} style={S.confirmBtn}>💾 Salvar</button>
+                <button onClick={()=>setEditId(null)} style={S.cancelBtn}>Cancelar</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ===== MODAL VALOR REAL DA COMPRA ===== */}
+        {priceModalId&&(()=>{
+          const item=cart.find(c=>c.id===priceModalId);
+          if(!item) return null;
+          const avg=item.priceHistory&&item.priceHistory.length>0
+            ?(item.priceHistory.reduce((s,v)=>s+v,0)/item.priceHistory.length).toFixed(2)
+            :(item.price||0).toFixed(2);
+          return(
+            <div style={S.modal}>
+              <div style={S.modalBox}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
+                  <div style={{fontWeight:800,fontSize:16,color:"#2E7D32"}}>✅ Comprado!</div>
+                  <button onClick={()=>{setCart(cart.map(c=>c.id===priceModalId?{...c,status:"bought",realPrice:item.price||0}:c));setPriceModalId(null);}} style={{background:"#eee",border:"none",borderRadius:"50%",width:32,height:32,cursor:"pointer",fontSize:16}}>✕</button>
+                </div>
+                <div style={{fontWeight:700,fontSize:15,color:"#222",marginBottom:4}}>{item.name}</div>
+                <div style={{fontSize:12,color:"#888",marginBottom:16}}>
+                  Preço estimado: <strong>{fmt(item.price)}</strong>
+                  {item.priceHistory&&item.priceHistory.length>0&&<span style={{marginLeft:8}}>| Média histórica: <strong>{fmt(parseFloat(avg))}</strong></span>}
+                </div>
+                <span style={S.label}>Valor pago por unidade (R$):</span>
+                <input value={realPriceInput} onChange={e=>setRealPriceInput(e.target.value)}
+                  style={{...S.input,fontSize:22,fontWeight:800,textAlign:"center",color:"#1B5E20"}}
+                  inputMode="decimal" placeholder="0,00"/>
+                <div style={{display:"flex",gap:8,marginBottom:8}}>
+                  <button onClick={()=>setRealPriceInput(String(item.price).replace(".",","))}
+                    style={{flex:1,padding:"8px",background:"#E8F5E9",border:"none",borderRadius:8,fontWeight:700,cursor:"pointer",fontSize:12,color:"#2E7D32"}}>
+                    Usar estimado ({fmt(item.price)})
+                  </button>
+                  {item.priceHistory&&item.priceHistory.length>0&&(
+                    <button onClick={()=>setRealPriceInput(avg.replace(".",","))}
+                      style={{flex:1,padding:"8px",background:"#E3F2FD",border:"none",borderRadius:8,fontWeight:700,cursor:"pointer",fontSize:12,color:"#1565C0"}}>
+                      Usar média ({fmt(parseFloat(avg))})
+                    </button>
+                  )}
+                </div>
+                <button onClick={confirmBought} style={{...S.confirmBtn,width:"100%",padding:14,fontSize:15}}>
+                  ✅ Confirmar Compra
+                </button>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* ===== LOJA ===== */}
+        {page==="store"&&(<div>
+          <button onClick={()=>{setShowAddProd(true);setShowAddCat(false);}} style={S.fab}>+ Produto</button>
+
+          <div style={S.searchBar}>
+            <span style={{fontSize:16}}>🔍</span>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar produto..." style={S.searchInput}/>
+            {search&&<button onClick={()=>setSearch("")} style={{background:"none",border:"none",cursor:"pointer",fontSize:16,color:"#aaa"}}>✕</button>}
+          </div>
+
+          <div style={S.catRow}>
+            <button onClick={()=>setActiveCat("all")}
+              style={{...S.catBtn,background:activeCat==="all"?"#1B5E20":"#e0e0e0",color:activeCat==="all"?"#fff":"#555"}}>
+              🌟 Todos ({products.length})
+            </button>
+            {categories.map(cat=>(
+              <button key={cat.id} onClick={()=>setActiveCat(cat.id)}
+                style={{...S.catBtn,background:activeCat===cat.id?cat.color:cat.light,color:activeCat===cat.id?"#fff":cat.color}}>
+                {cat.emoji} {cat.label} ({products.filter(p=>p.category===cat.id).length})
+              </button>
+            ))}
+            <button onClick={()=>{setShowAddCat(true);setShowAddProd(false);}}
+              style={{...S.catBtn,background:"#e8e8e8",color:"#555",border:"2px dashed #bbb"}}>+ Cat.</button>
+          </div>
+
+          {showAddCat&&(
+            <div style={S.card}>
+              <div style={S.formTitle}>✨ Nova Categoria</div>
+              <input value={newCatLabel} onChange={e=>setNewCatLabel(e.target.value)} placeholder="Nome..." style={S.input} onKeyDown={e=>e.key==="Enter"&&addCategory()}/>
+              <span style={S.label}>Emoji:</span>
+              <div style={S.emojiGrid}>{EMOJIS.map(em=>(
+                <button key={em} onClick={()=>setNewCatEmoji(em)} style={{...S.emojiBtn,background:newCatEmoji===em?"#333":"#f0f0f0"}}>{em}</button>
+              ))}</div>
+              <span style={S.label}>Cor:</span>
+              <div style={S.colorGrid}>{COLORS.map(opt=>(
+                <button key={opt.color} onClick={()=>setNewCatColor(opt)} style={{...S.colorBtn,background:opt.color,outline:newCatColor.color===opt.color?"3px solid #333":"none",outlineOffset:2}}/>
+              ))}</div>
+              <div style={{marginTop:10,marginBottom:8}}>
+                <span style={{...S.catBtn,background:newCatColor.color,color:"#fff",display:"inline-block"}}>{newCatEmoji} {newCatLabel||"Prévia"}</span>
+              </div>
+              <div style={S.row}>
+                <button onClick={addCategory} style={S.confirmBtn}>Criar</button>
+                <button onClick={()=>setShowAddCat(false)} style={S.cancelBtn}>Cancelar</button>
+              </div>
+            </div>
+          )}
+
+          {showAddProd&&(
+            <div style={S.card}>
+              <div style={S.formTitle}>🛒 Novo Produto</div>
+              <input value={newPName} onChange={e=>setNewPName(e.target.value)} placeholder="Nome do produto..." style={S.input} onKeyDown={e=>e.key==="Enter"&&addProduct()}/>
+              <select value={newPCat} onChange={e=>setNewPCat(e.target.value)} style={S.select}>
+                {categories.map(c=><option key={c.id} value={c.id}>{c.emoji} {c.label}</option>)}
+              </select>
+              <input value={newPPrice} onChange={e=>setNewPPrice(e.target.value)} placeholder="Preço estimado (ex: 12,90)" style={S.input}/>
+              <div style={S.row}>
+                <button onClick={addProduct} style={S.confirmBtn}>Adicionar</button>
+                <button onClick={()=>setShowAddProd(false)} style={S.cancelBtn}>Cancelar</button>
+              </div>
+            </div>
+          )}
+
+          {search&&<div style={{fontSize:12,color:"#888",marginBottom:8,fontWeight:600}}>{filtered.length} resultado(s) para "{search}"</div>}
+
+          {filtered.length===0&&(
+            <div style={{textAlign:"center",color:"#aaa",padding:40,background:"#fff",borderRadius:14}}>
+              {search?"Nenhum produto encontrado":"Nenhum produto aqui ainda"}
+            </div>
+          )}
+
+          {filtered.map(product=>{
+            const cat=getCat(product.category);
+            const inCart=!!cart.find(c=>c.id===product.id);
+            return(
+              <div key={product.id} style={{...S.productCard,borderLeft:`4px solid ${cat.color}`,background:inCart?cat.light:"#fff"}}>
+                <div style={S.productBody}>
+                  <div style={{display:"flex",gap:12,alignItems:"flex-start",marginBottom:10}}>
+                    {product.img
+                      ?<img src={product.img} alt={product.name} style={S.productImg} onError={e=>e.target.style.display="none"}/>
+                      :<div style={{...S.productImgPlaceholder,background:cat.light}}>{cat.emoji}</div>
+                    }
+                    <div style={{flex:1,minWidth:0}}>
+                      <div style={{color:cat.color,fontSize:10,fontWeight:800,marginBottom:2}}>{cat.emoji} {cat.label}</div>
+                      <div style={S.productName}>{product.name}</div>
+                      <div style={S.productPrice}>
+                        {product.price>0?<span>Estimado: <strong>{fmt(product.price)}</strong></span>:<span style={{color:"#aaa"}}>Sem preço — toque em ✏️</span>}
+                        {product.priceHistory&&product.priceHistory.length>0&&(
+                          <span style={{marginLeft:6,color:"#1565C0"}}>| Média: <strong>{fmt(product.priceHistory.reduce((s,v)=>s+v,0)/product.priceHistory.length)}</strong></span>
+                        )}
+                      </div>
+                    </div>
+                    <div style={{display:"flex",gap:6,flexShrink:0}}>
+                      <button onClick={()=>openEdit(product)} style={S.editBtn}>✏️</button>
+                      <button onClick={()=>deleteProduct(product.id)} style={S.deleteBtn}>✕</button>
+                    </div>
+                  </div>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                    <div style={S.qtyRow}>
+                      <button onPointerDown={e=>{e.stopPropagation();updateStoreQty(product.id,-1);}} style={S.qtyBtn}>−</button>
+                      <span style={S.qtyNum}>{product.qty}</span>
+                      <button onPointerDown={e=>{e.stopPropagation();updateStoreQty(product.id,1);}} style={S.qtyBtn}>+</button>
+                    </div>
+                    <div style={{textAlign:"right"}}>
+                      {product.price>0&&<div style={{fontSize:11,color:"#888",marginBottom:4}}>Total: <strong style={{color:cat.color}}>{fmt(product.price*product.qty)}</strong></div>}
+                      <button onPointerDown={e=>{e.stopPropagation();toggleCart(product);}}
+                        style={{...S.addCartBtn,background:inCart?"#757575":cat.color}}>
+                        {inCart?"✓ Remover":"+ Carrinho"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          <div style={S.sectionLabel}>Gerenciar Categorias</div>
+          {categories.map(cat=>(
+            <div key={cat.id} style={{...S.catManageRow,borderLeft:`4px solid ${cat.color}`}}>
+              <span style={{fontSize:17}}>{cat.emoji}</span>
+              <span style={{fontWeight:700,flex:1,marginLeft:10,color:"#333"}}>{cat.label}</span>
+              <span style={{fontSize:11,color:"#aaa",marginRight:10}}>{products.filter(p=>p.category===cat.id).length} itens</span>
+              <button onClick={()=>deleteCategory(cat.id)} style={{background:"transparent",border:"none",cursor:"pointer",fontSize:15}}>🗑</button>
+            </div>
+          ))}
+        </div>)}
+
+        {/* ===== CARRINHO ===== */}
+        {page==="cart"&&(<div>
+          {cart.length===0?(
+            <div style={S.emptyState}>
+              <div style={{fontSize:60}}>🛒</div>
+              <div style={{fontSize:18,fontWeight:800,color:"#333",marginTop:12}}>Carrinho vazio</div>
+              <div style={{color:"#888",marginTop:6}}>Adicione produtos na Loja!</div>
+              <button onClick={()=>setPage("store")} style={S.goStoreBtn}>Ir para Loja</button>
+            </div>
+          ):(<>
+            <div style={S.budgetCard}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div style={{fontWeight:800,fontSize:14,color:"#333"}}>💰 Orçamento</div>
+                <button onClick={()=>setShowBudgetForm(!showBudgetForm)}
+                  style={{background:"#E8F5E9",border:"none",color:"#2E7D32",borderRadius:8,padding:"4px 10px",fontWeight:700,cursor:"pointer",fontSize:12}}>
+                  {budget?"Alterar":"Definir"}
+                </button>
+              </div>
+              {showBudgetForm&&(
+                <div style={{marginTop:10,display:"flex",gap:8}}>
+                  <input value={budget} onChange={e=>setBudget(e.target.value)} placeholder="Ex: 300,00" style={{...S.input,marginBottom:0,flex:1}}/>
+                  <button onClick={()=>setShowBudgetForm(false)} style={{...S.confirmBtn,flex:"none",padding:"10px 16px"}}>OK</button>
+                </div>
+              )}
+              {budgetNum>0&&(
+                <div style={{marginTop:10}}>
+                  <div style={{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:4}}>
+                    <span>Gasto: <strong style={{color:budgetColor}}>{fmt(cartTotals.totalBought)}</strong></span>
+                    <span>Limite: <strong>{fmt(budgetNum)}</strong></span>
+                  </div>
+                  <div style={S.budgetBar}>
+                    <div style={{height:"100%",width:`${budgetPct}%`,background:budgetColor,borderRadius:10,transition:"width 0.4s"}}/>
+                  </div>
+                  <div style={{fontSize:11,color:budgetColor,fontWeight:700,marginTop:4,textAlign:"right"}}>
+                    {budgetPct>=100?"⚠️ Orçamento estourado!":`${Math.round(budgetPct)}% — restam ${fmt(budgetNum-cartTotals.totalBought)}`}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div style={S.totalCard}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div>
+                  <div style={{fontSize:12,opacity:0.85}}>Total estimado</div>
+                  <div style={{fontSize:26,fontWeight:800}}>{fmt(cartTotals.totalAll)}</div>
+                </div>
+                <div style={{textAlign:"right"}}>
+                  <div style={{fontSize:11,opacity:0.8}}>Já pago</div>
+                  <div style={{fontSize:18,fontWeight:800}}>{fmt(cartTotals.totalBought)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div style={S.summaryRow}>
+              {[
+                {label:"Comprados",count:cartTotals.bought.length,icon:"✅",bg:"#E8F5E9",border:"#4CAF50",color:"#2E7D32"},
+                {label:"Pendentes",count:cartTotals.pending.length,icon:"⏳",bg:"#FFF3E0",border:"#FF9800",color:"#E65100"},
+                {label:"Indisponível",count:cartTotals.unavail.length,icon:"❌",bg:"#FFEBEE",border:"#E53935",color:"#C62828"},
+              ].map(it=>(
+                <div key={it.label} style={{...S.summaryCard,background:it.bg,borderColor:it.border}}>
+                  <div style={{fontSize:18}}>{it.icon}</div>
+                  <div style={{fontWeight:800,color:it.color,fontSize:18}}>{it.count}</div>
+                  <div style={{fontSize:10,color:"#666"}}>{it.label}</div>
+                </div>
+              ))}
+            </div>
+
+            {categories.map(cat=>{
+              const items=cart.filter(c=>c.category===cat.id);
+              if(!items.length) return null;
+              const catTotal=items.reduce((s,i)=>s+(i.realPrice||i.price||0)*i.qty,0);
+              return(
+                <div key={cat.id} style={S.cartSection}>
+                  <div style={{...S.cartSectionTitle,color:cat.color,display:"flex",justifyContent:"space-between"}}>
+                    <span>{cat.emoji} {cat.label}</span>
+                    <span style={{fontSize:12}}>{fmt(catTotal)}</span>
+                  </div>
+                  {items.map(item=>(
+                    <div key={item.id} style={{...S.cartItem,borderLeft:`4px solid ${cat.color}`,background:item.status==="bought"?"#E8F5E9":item.status==="unavailable"?"#fff5f5":"#fff",opacity:item.status==="unavailable"?0.7:1,padding:"10px 12px"}}>
+                      <div style={{display:"flex",gap:10,alignItems:"flex-start"}}>
+                        {item.img
+                          ?<img src={item.img} alt={item.name} style={S.productImg} onError={e=>e.target.style.display="none"}/>
+                          :<div style={{...S.productImgPlaceholder,background:cat.light}}>{cat.emoji}</div>
+                        }
+                        <div style={{flex:1,minWidth:0}}>
+                          <div style={{fontWeight:700,color:"#111",textDecoration:item.status==="bought"?"line-through":"none",fontSize:14}}>
+                            {item.name}
+                          </div>
+                          <div style={{fontSize:11,color:"#888",marginTop:2}}>
+                            {item.status==="bought"
+                              ?<span style={{color:"#2E7D32",fontWeight:700}}>Pago: {fmt(item.realPrice)} × {item.qty} = {fmt(item.realPrice*item.qty)}</span>
+                              :<span>Estimado: {fmt(item.price)} × {item.qty} = {fmt(item.price*item.qty)}</span>
+                            }
+                          </div>
+                          <div style={{display:"flex",alignItems:"center",gap:6,marginTop:6}}>
+                            <button onPointerDown={e=>{e.stopPropagation();updateCartQty(item.id,-1);}} style={S.qtyBtn}>−</button>
+                            <span style={{fontWeight:800,fontSize:14,minWidth:20,textAlign:"center"}}>{item.qty}</span>
+                            <button onPointerDown={e=>{e.stopPropagation();updateCartQty(item.id,1);}} style={S.qtyBtn}>+</button>
+                          </div>
+                        </div>
+                        <div style={{display:"flex",flexDirection:"column",gap:6,flexShrink:0}}>
+                          <button onPointerDown={e=>{e.stopPropagation();setStatus(item.id,item.status==="bought"?"pending":"bought");}}
+                            style={{...S.statusBtn,background:item.status==="bought"?"#4CAF50":"#E8F5E9",color:item.status==="bought"?"#fff":"#2E7D32"}}>✓</button>
+                          <button onPointerDown={e=>{e.stopPropagation();setStatus(item.id,item.status==="unavailable"?"pending":"unavailable");}}
+                            style={{...S.statusBtn,background:item.status==="unavailable"?"#E53935":"#FFEBEE",color:item.status==="unavailable"?"#fff":"#C62828"}}>✕</button>
+                          <button onClick={()=>removeFromCart(item.id)} style={S.removeBtn}>🗑</button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+
+            {cartTotals.unavail.length>0&&(
+              <div style={S.unavailNotice}>ℹ️ <strong>{cartTotals.unavail.length} item(s) indisponível(is)</strong> será(ão) registrado(s) no histórico.</div>
+            )}
+            <button onClick={finalizeShopping} style={S.finalizeBtn}>✅ Finalizar Compra</button>
+          </>)}
+        </div>)}
+
+        {/* ===== HISTÓRICO ===== */}
+        {page==="history"&&(<div>
+          <div style={{fontWeight:800,fontSize:17,color:"#111",marginBottom:14}}>📋 Histórico de Compras</div>
+          {history.length===0?(
+            <div style={S.emptyState}>
+              <div style={{fontSize:60}}>📋</div>
+              <div style={{fontSize:18,fontWeight:800,color:"#333",marginTop:12}}>Sem histórico ainda</div>
+              <div style={{color:"#888",marginTop:6}}>Finalize uma compra para ver aqui!</div>
+            </div>
+          ):history.map(entry=>{
+            const bItems=entry.items.filter(i=>i.status==="bought");
+            const uItems=entry.items.filter(i=>i.status==="unavailable");
+            const pItems=entry.items.filter(i=>i.status==="pending");
+            return(
+              <div key={entry.id} style={S.historyCard}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10,paddingBottom:10,borderBottom:"1px solid #f0f0f0"}}>
+                  <div>
+                    <div style={{fontWeight:800,color:"#333",fontSize:13}}>🗓 {entry.date}</div>
+                    <div style={{fontSize:11,color:"#888",marginTop:2}}>
+                      <span style={{color:"#2E7D32"}}>✅ {bItems.length}</span>
+                      {uItems.length>0&&<span style={{color:"#C62828",marginLeft:6}}>❌ {uItems.length}</span>}
+                      {pItems.length>0&&<span style={{color:"#E65100",marginLeft:6}}>⏳ {pItems.length}</span>}
+                    </div>
+                  </div>
+                  <div style={{textAlign:"right"}}>
+                    <div style={{fontWeight:800,color:"#1B5E20",fontSize:16}}>{fmt(entry.totalSpent)}</div>
+                    {entry.budget>0&&<div style={{fontSize:10,color:"#888"}}>de {fmt(entry.budget)} ({Math.round((entry.totalSpent/entry.budget)*100)}%)</div>}
+                  </div>
+                </div>
+                {categories.map(cat=>{
+                  const items=entry.items.filter(i=>i.category===cat.id);
+                  if(!items.length) return null;
+                  return(
+                    <div key={cat.id} style={{marginBottom:10}}>
+                      <div style={{fontSize:11,fontWeight:800,color:cat.color,marginBottom:4}}>{cat.emoji} {cat.label}</div>
+                      {items.map(item=>(
+                        <div key={item.id} style={S.historyItem}>
+                          <span style={{textDecoration:item.status==="bought"?"line-through":"none",color:item.status==="unavailable"?"#C62828":item.status==="bought"?"#2E7D32":"#555"}}>
+                            {item.name} × {item.qty}
+                          </span>
+                          <span style={{fontWeight:700,fontSize:11,color:"#555"}}>
+                            {item.realPrice>0?fmt(item.realPrice*item.qty):item.price>0?fmt(item.price*item.qty):""} {item.status==="bought"?"✅":item.status==="unavailable"?"❌":"⏳"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>)}
+
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
